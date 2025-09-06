@@ -25,6 +25,17 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: secret
 
+  elt_script:
+    build:
+      context: ./ELT
+      dockerfile: Dockerfile
+    command: ['python', 'elt_script.py']
+    networks:
+      - CARS_ELT_network
+    depends_on:
+      - source_postgres
+      - destination_postgres
+
 networks:
   CARS_ELT_network:
     driver: bridge
