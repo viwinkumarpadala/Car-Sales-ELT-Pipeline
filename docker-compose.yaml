@@ -37,43 +37,87 @@ services:
       retries: 5
       start_period: 5s
 
-  elt_script:
-    build:
-      context: ./ELT
-      dockerfile: Dockerfile
-    command: ['python', 'elt_script.py']
+  postgres:
+    image: postgres:13
     networks:
       - CARS_ELT_network
-    depends_on:
-      source_postgres:
-        condition: service_healthy
-      destination_postgres:
-        condition: service_healthy
-
-  dbt:
-    image: ghcr.io/dbt-labs/dbt-postgres:1.4.7
-    command:
-      [
-        "run",
-        "--profiles-dir",
-        "/root",
-        "--project-dir",
-        "/dbt",
-        "--full-refresh"
-      ]
-    networks:
-      - CARS_ELT_network
-    volumes:
-      - ./Custom_Postgres:/dbt
-      - ~/.dbt:/root
-    depends_on:
-      elt_script:
-        condition: service_completed_successfully
-      destination_postgres:
-        condition: service_healthy
     environment:
-      DBT_PROFILE: default
-      DBT_TARGET: dev
+      - POSTGRES_USER=airflow
+      - POSTGRES_PASSWORD=airflow
+      - POSTGRES_DB=airflow
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow -d airflow"]
+      interval: 5s
+      retries: 5
+      start_period: 5s
+
+  init-airflow:
+    image: apache/airflow:2.7.3
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - CARS_ELT_network
+    environment:
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres/airflow
+      - AIRFLOW__CORE__EXECUTOR=LocalExecutor
+      - AIRFLOW__CORE__FERNET_KEY=ZH2dlHnetLpLj1XmI0k8yjbASh1WdUEJizXPqmORX54=
+      - AIRFLOW__WEBSERVER__BASE_URL=http://localhost:8080
+    command: >
+      bash -c "
+      airflow db init &&
+      airflow db migrate &&
+      airflow users create --username airflow --firstname Air --lastname Flow --role Admin --email airflow@example.com --password airflow
+      "
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - ./plugins:/opt/airflow/plugins
+
+  webserver:
+    image: apache/airflow:2.7.3
+    depends_on:
+      postgres:
+        condition: service_healthy
+      init-airflow:
+        condition: service_completed_successfully
+    networks:
+      - CARS_ELT_network
+    ports:
+      - "8080:8080"
+    environment:
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres/airflow
+      - AIRFLOW__CORE__FERNET_KEY=ZH2dlHnetLpLj1XmI0k8yjbASh1WdUEJizXPqmORX54=
+      - AIRFLOW__WEBSERVER__BASE_URL=http://localhost:8080
+      - AIRFLOW__WEBSERVER__EXPOSE_CONFIG=True
+    command: webserver
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - ./plugins:/opt/airflow/plugins
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  scheduler:
+    image: apache/airflow:2.7.3
+    depends_on:
+      postgres:
+        condition: service_healthy
+      init-airflow:
+        condition: service_completed_successfully
+    networks:
+      - CARS_ELT_network
+    environment:
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres/airflow
+      - AIRFLOW__CORE__FERNET_KEY=ZH2dlHnetLpLj1XmI0k8yjbASh1WdUEJizXPqmORX54=
+    command: scheduler
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - ./plugins:/opt/airflow/plugins
 
 networks:
   CARS_ELT_network:
