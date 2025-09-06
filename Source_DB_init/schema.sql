@@ -2,7 +2,7 @@ CREATE TABLE CARS (
     car_id SERIAL PRIMARY KEY,
     car_manufacturer VARCHAR(100) NOT NULL,
     car_model VARCHAR(100) NOT NULL,
-    car_manufactured_year INTEGER NOT NULL CHECK(year>=2000 AND year<=2025),
+    car_manufactured_year INTEGER NOT NULL CHECK(car_manufactured_year>=2000 AND car_manufactured_year<=2025),
     car_price DECIMAL(10,2) NOT NULL
 );
 
@@ -18,7 +18,7 @@ CREATE TABLE SALES(
     car_id INTEGER NOT NULL references CARS(car_id),
     customer_id INTEGER NOT NULL references CUSTOMERS(customer_id),
     sale_date DATE NOT NULL,
-    sale_amount DECIMAL(10,2) references CARS(car_price)
+    sale_amount DECIMAL(10,2)
 );
 
 CREATE TABLE PAYMENTS(
@@ -26,7 +26,7 @@ CREATE TABLE PAYMENTS(
     sale_id INTEGER NOT NULL references SALES(sale_id),
     payment_mode VARCHAR(50) NOT NULL,
     payment_date DATE NOT NULL,
-    payment_amount DECIMAL(10,2) NOT NULL references SALES(sale_amount)
+    payment_amount DECIMAL(10,2) NOT NULL
 );
 
 INSERT INTO CARS (car_manufacturer,car_model,car_manufactured_year,car_price) VALUES 
@@ -60,7 +60,7 @@ INSERT INTO SALES(car_id,customer_id,sale_date,sale_amount) VALUES
 (11,5,'2025-01-16',1100000),
 (12,4,'2023-12-17',3500000),
 (13,7,'2024-04-07',2200000),
-(13,6,'2023-02-07',2200000),
+(13,6,'2023-02-07',2200000);
 
 INSERT INTO PAYMENTS (sale_id,payment_mode,payment_date,payment_amount) VALUES 
 (1,'cash','2025-01-10',9000000),
@@ -69,4 +69,4 @@ INSERT INTO PAYMENTS (sale_id,payment_mode,payment_date,payment_amount) VALUES
 (4,'cheque','2025-01-16',1100000),
 (5,'bank transfer','2023-12-17',3500000),
 (6,'cheque','2024-04-07',2200000),
-(7,'bank transfer','2023-02-07',2200000),
+(7,'bank transfer','2023-02-07',2200000);
