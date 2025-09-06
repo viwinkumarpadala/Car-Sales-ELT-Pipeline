@@ -1,0 +1,68 @@
+version: 2
+
+models:
+  - name: mart_payment_methods
+    description: "different payment modes, counts and sum"
+    columns:
+      - name: payment_mode
+        description: "payment mode used by the customer"
+      - name: NUMBER_OF_PAYMENTS
+        description: "number of sales using tis payment mode"
+      - name: sum
+        description: "sum of the payments in that mode"
+
+  - name: mart_sales_by_city
+    description: "number of sales and average amount spent by city"
+    columns:
+      - name: customer_city
+        description: "The city of the customer"
+      - name: NUMBER_OF_SALES
+        description: "number of sales in each city"
+      - name: AVG_SPENT
+        description: "average amount spent in sales"
+  
+  - name: mart_sales_by_type
+    description: "number of sales and avg amount spent on each type"
+    columns:
+      - name: car_type
+        description: "type of the car"
+      - name: NUMBER_OF_SALES
+        description: "number of sales of each type"
+      - name: AVG_SPENT
+        description: "average amount spent in each type"
+  
+  - name: mart_sales_by_manufacturers
+    description: "name of the manufacturer"
+    columns:
+      - name: car_manufacturer
+        description: "name of the manufacturer"
+      - name: car_model
+        description: "model of the car"
+      - name: MODELS_SOLD
+        description: "number of models sold of each type"
+  
+  - name: mart_sales_data
+    description: "sales and customers combined data"
+    columns:
+      - name: sale_id
+        description: "car sale id number"
+      - name: customer_id
+        description: "customer id number"
+      - name: customer_name
+        description: "name of the customer"
+      - name: sale_date
+        description: "car sale date"
+      - name: sale_amount
+        description: "selling amount of the car"
+  
+  - name: mart_vehicle_classifier
+    description: "sales and customers combined data"
+    columns:
+      - name: car_manufacturer
+        description: "name of the manufacturer"
+      - name: car_model
+        description: "model of the car"
+      - name: car_type
+        description: "type of the car"
+      - name: PRICE_TIER
+        description: "car price tier"

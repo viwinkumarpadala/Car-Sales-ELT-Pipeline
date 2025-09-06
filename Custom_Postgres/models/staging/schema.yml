@@ -1,0 +1,99 @@
+
+version: 2
+
+models:
+  - name: stg_cars
+    description: "cars manufactured by top companies"
+    columns:
+      - name: car_id
+        description: "Unique identifier for cars"
+        tests:
+          - unique
+          - not_null
+      - name: car_manufacturer
+        description: "The company that manufactured the car"
+        tests:
+          - not_null 
+      - name: car_model
+        description: "Model of the car"
+        tests:
+          - not_null
+      - name: car_type
+        description: "type of the car"
+        tests:
+          - not_null
+      - name: car_manufactured_year
+        description: "The car manufactured year"
+        tests:
+          - not_null
+      - name: car_price
+        description: "Price of the car"
+        tests:
+          - not_null
+
+  - name: stg_customers
+    description: "customers who purchased the car"
+    columns:
+      - name: customer_id
+        description: "unique identifier for customers"
+        tests:
+          - unique
+          - not_null
+      - name: customer_name
+        description: "The name of the customer"
+        tests:
+          - not_null
+      - name: customer_city
+        description: "The city of the customer"
+      - name: customer_age
+        description: "The age of the customer"
+  
+  - name: stg_sales
+    description: "car sales"
+    columns:
+      - name: sale_id
+        description: "unique identifier for sales"
+        tests:
+          - unique
+          - not_null
+      - name: car_id
+        description: "sold car id"
+        tests:
+          - not_null 
+      - name: customer_id
+        description: "The id of the customer"
+        tests:
+          - not_null 
+      - name: sale_date
+        description: "car sale date"
+        tests:
+          - not_null 
+      - name: sale_amount
+        description: "car sale amount"
+        tests:
+          - not_null  
+
+  - name: stg_payments
+    description: "car sale payments"
+    columns:
+      - name: payment_id
+        description: "unique identifier for payment"
+        tests:
+          - unique
+          - not_null 
+      - name: sale_id
+        description: "car sale id"
+        tests:
+          - not_null
+      - name: payment_mode
+        description: "sale payment mode"
+        tests:
+          - not_null
+      - name: payment_date
+        description: "date of payment"
+        tests:
+          - not_null
+      - name: payment_amount
+        description: "sale payment amount"
+        tests:
+          - not_null

@@ -1,1 +1,1 @@
-SELECT * FROM {{source('destination_db','CUSTOMERS')}};
+SELECT * FROM {{source('raw_data','customers')}}

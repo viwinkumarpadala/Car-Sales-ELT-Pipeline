@@ -13,6 +13,11 @@ services:
       POSTGRES_PASSWORD: secret
     volumes:
       - ./Source_DB_init/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d source_db"]
+      interval: 5s
+      retries: 5
+      start_period: 5s
 
   destination_postgres:
     image: postgres:15
@@ -24,6 +29,13 @@ services:
       POSTGRES_DB: destination_db
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: secret
+    volumes:
+      - destination_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d destination_db"]
+      interval: 5s
+      retries: 5
+      start_period: 5s
 
   elt_script:
     build:
@@ -33,9 +45,39 @@ services:
     networks:
       - CARS_ELT_network
     depends_on:
-      - source_postgres
-      - destination_postgres
+      source_postgres:
+        condition: service_healthy
+      destination_postgres:
+        condition: service_healthy
+
+  dbt:
+    image: ghcr.io/dbt-labs/dbt-postgres:1.4.7
+    command:
+      [
+        "run",
+        "--profiles-dir",
+        "/root",
+        "--project-dir",
+        "/dbt",
+        "--full-refresh"
+      ]
+    networks:
+      - CARS_ELT_network
+    volumes:
+      - ./Custom_Postgres:/dbt
+      - ~/.dbt:/root
+    depends_on:
+      elt_script:
+        condition: service_completed_successfully
+      destination_postgres:
+        condition: service_healthy
+    environment:
+      DBT_PROFILE: default
+      DBT_TARGET: dev
 
 networks:
   CARS_ELT_network:
     driver: bridge
+
+volumes:
+  destination_db_data:
